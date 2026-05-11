@@ -1,0 +1,27 @@
+.bg-purple {
+    background-color: #750de4;
+}
+
+
+.bg-legendary {
+    background-color: gold;
+}
+
+#body {
+    background-image: url("../images/pattern-triangles.svg");
+    background-repeat: none;
+    background-size: cover;
+    font-family: "Poppins";
+    backdrop-filter: blur(3px);
+}
+
+html {
+    backdrop-filter: blur(3px);
+}
+
+.background {
+    background: rgba(255, 255, 255, 0.08) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
