@@ -1,4 +1,12 @@
-
+class Country{
+    constructor(code, name, rarity, found, timestamp){
+        this.code = code;
+        this.name = name;
+        this.rarity = rarity;
+        this.found = found;
+        this.timestamp = timestamp;
+    }
+}
 
 
 
@@ -12,7 +20,7 @@ function Found(country) {
         startVelocity: 100,
         spread: 180,
         gravity: 0.3,
-        origin:{x:0.5,y:1 }
+        origin: { x: 0.5, y: 1 }
     });
 
 
@@ -27,7 +35,8 @@ function Refresh() {
     let gombok = document.querySelectorAll("button");
     const count = document.getElementById("count");
 
-
+    const prog = document.getElementById("progress");
+    const aktualbar = document.getElementById("aktualbar");
     gombok.forEach((e, i) => {
 
         if (localStorage.getItem(e.dataset.country) == "found") {
@@ -41,8 +50,11 @@ function Refresh() {
     });
 
 
-    count.textContent = `Összesen megtalálva: ${localStorage.length}`;
+    count.textContent = `Összesen megtalálva: ${localStorage.length}/49`;
 
+    prog.ariaValueNow = (localStorage.length / 49) * 100;
+    aktualbar.style.width = `${(localStorage.length / 49) * 100}%`;
+    
 }
 
 window.addEventListener("load", Refresh);

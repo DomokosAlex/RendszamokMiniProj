@@ -25,3 +25,14 @@ html {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
+
+a{
+    text-decoration: none !important;
+    color: white !important;
+    display: block;
+}
+a:hover{
+    transform: scale(1.5);
+    color: gray !important;
+    transition: 0.3s;
+}
