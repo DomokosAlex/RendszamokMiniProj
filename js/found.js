@@ -108,7 +108,8 @@ window.addEventListener("load", () => {
         { code: "CY", name: "Cyprus", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/cy.png" },
         { code: "GE", name: "Georgia", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/ge.png" },
         { code: "AZ", name: "Azerbaijan", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/az.png" },
-        { code: "AM", name: "Armenia", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/am.png" }
+        { code: "AM", name: "Armenia", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/am.png" },
+        { code: "M", name: "Malta", rarity: "Ultra-Legendary", found: false, timestamp: null, image: "./images/m.png" }
     ];
 
 
@@ -116,10 +117,28 @@ window.addEventListener("load", () => {
         localStorage.setItem("plates", JSON.stringify(plates));
     }
 
+   
+
+    SyncPlates(plates);
     LoadUI();
 
-
 });
+
+function SyncPlates(plates) {
+    const SavedPlates = JSON.parse(localStorage.getItem("plates"));
+
+    plates.forEach((e) => {
+
+
+        let exists = SavedPlates.some(n => n.code === e.code);
+        if (!exists) {
+            SavedPlates.push(e);
+        }
+
+    });
+    localStorage.setItem("plates", JSON.stringify(SavedPlates));
+
+}
 
 
 function LoadUI() {
@@ -138,21 +157,25 @@ function LoadUI() {
     }
 
 
+    Object.values(rar).forEach((e) => {
+        e.innerHTML = "";
+    });
 
     SavedPlates.forEach(e => {
         const elem = rar[e.rarity];
+
         if (!e.found) {
             elem.innerHTML += ` <div class="col-sm-12 col-md-6 col-lg-3 d-flex justify-content-center flex-row">
                 <div class="card p-2 background text-white" style="width: 18rem;">
                     <img src="${e.image}" class="card-img-top my-2" alt="...">
                     <div class="card-body d-flex justify-content-center flex-column">
                         <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
-                        <button class="btn btn-primary my-2" data-country="${e.code}">Found?</button>
+                        <button class="btn btn-primary my-2" data-action="Found" data-country="${e.code}">Found?</button>
                     </div>
                 </div>
             </div> `
-        }else{
-             elem.innerHTML += ` <div class="col-sm-12 col-md-6 col-lg-3 d-flex justify-content-center flex-row">
+        } else {
+            elem.innerHTML += ` <div class="col-sm-12 col-md-6 col-lg-3 d-flex justify-content-center flex-row">
                 <div class="card p-2 background text-white" style="width: 18rem;">
                     <img src="${e.image}" class="card-img-top my-2" alt="...">
                     <div class="card-body d-flex justify-content-center flex-column">
@@ -166,42 +189,175 @@ function LoadUI() {
     });
 
 
+    const aktualbar = document.getElementById("aktualbar");
+
+    aktualbar.style.width = (SavedPlates.filter(n => n.found).length / 49) * 100 + "%";
+     document.getElementById("count").textContent = `Összesen megtalálva: ${JSON.parse(localStorage.getItem("plates")).filter(n => n.found).length}/${SavedPlates.length}`;
 
 }
 
 
-function Found(code) {
+function Found(code, flag) {
     const SavedPlates = JSON.parse(localStorage.getItem("plates"));
 
 
     SavedPlates.forEach((r) => {
         if (r.code === code) {
-            r.found = true;
+
+            r.found = flag;
+            if(flag){
+                r.timestamp = new Date().toISOString();
+            }else{
+                r.timestamp = null;
+            }
+            
+
+        }
+    })
+
+    localStorage.setItem("plates", JSON.stringify(SavedPlates));
+    ModalUI();
+    LoadUI();
+
+}
+
+function RarityChange(code, rarity) {
+    const SavedPlates = JSON.parse(localStorage.getItem("plates"));
+
+    SavedPlates.forEach((r) => {
+        if (r.code === code) {
+
+            r.rarity = rarity;
 
         }
     })
 
     localStorage.setItem("plates", JSON.stringify(SavedPlates));
 
+    ModalUI();
+    LoadUI();
 
 }
 
-
 document.addEventListener("click", (event) => {
 
-    const btn = event.target.closest("button[data-country]");
-
-    if (btn === null) {
+    const btn = event.target.closest(
+        "button[data-action='Found'], button[data-action='Remove'], button[data-rarity], button[data-action='UpdateRarity']"
+    );
+    if (!btn) {
         return;
     }
 
+    const rarity = btn.dataset.rarity;
 
-    btn.classList.replace("btn-primary", "btn-success");
-    btn.classList.add("disabled")
-    btn.textContent = "FOUND!";
-    
+    if (btn.dataset.action == "UpdateRarity") {
 
+        RarityChange(btn.dataset.country, rarity);
+    }
     const code = btn.dataset.country;
-    Found(code);
+    if (btn.dataset.action == "Found") {
+        btn.classList.replace("btn-primary", "btn-success");
+        btn.classList.add("disabled")
+        btn.textContent = "FOUND!";
+        btn.disabled = true;
+
+        Found(code, true);
+    } else {
+        btn.classList.replace("btn-success", "btn-primary");
+        btn.classList.add("enabled")
+        btn.textContent = "Found?";
+        btn.disabled = false;
+
+        Found(code, false);
+    }
+
+
+
+
 
 });
+
+const modal = document.getElementById("modaltrig");
+
+
+function ModalUI() {
+
+    const modalbody = document.getElementById("modalbody");
+    const SavedPlates = JSON.parse(localStorage.getItem("plates"));
+    const found = document.getElementById("Found");
+    const modalNumFound = document.getElementById("ModalNumFound");
+
+    const rarity = document.getElementById("Rarity");
+    rarity.innerHTML = "";
+    found.innerHTML = "";
+
+    let numfound = 0;
+    SavedPlates.forEach(e => {
+
+        if (e.found) {
+            numfound++;
+            found.innerHTML += ` <div class="col-12 d-flex justify-content-center flex-row my-2">
+                <div class="card p-2 background text-white" style="width: 18rem;">
+                    <img src="${e.image}" class="card-img-top my-2" alt="...">
+                    <div class="card-body d-flex justify-content-center flex-column">
+                        <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
+                        <h5 class="card-title text-center my-2 fs-3">Found on: <br> ${new Date(e.timestamp).toLocaleString("hu-HU", {
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+    })}</h5>
+                        <button class="btn btn-danger my-2" data-action="Remove" data-country="${e.code}">Remove?</button>
+                    </div>
+                </div>
+            </div> `;
+        }
+
+    });
+
+
+    SavedPlates.forEach(e => {
+
+
+
+        rarity.innerHTML += ` <div class="col-12 d-flex justify-content-center flex-row my-2">
+                <div class="card p-2 background text-white" style="width: 18rem;">
+                    <img src="${e.image}" class="card-img-top my-2" alt="...">
+                    <div class="card-body d-flex justify-content-center flex-column">
+                        <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
+                        <h5 class="card-title text-center my-2 fs-3">${e.rarity}</h5>
+                        <div class="btn-group dropup">
+  <button type="button" class="btn btn-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+    Select Rarity
+  </button>
+  <ul class="dropdown-menu">
+        <li><button class="dropdown-item" data-rarity="Common" data-action="UpdateRarity" data-country=${e.code}>
+                Common
+            </button>
+        
+        </li>
+        <li><button class="dropdown-item" data-rarity="Rare" data-action="UpdateRarity" data-country=${e.code}>
+                Rare
+            </button></li>
+        <li><button class="dropdown-item" data-rarity="Legendary" data-action="UpdateRarity" data-country=${e.code}>
+                Legendary
+            </button></li>
+    </ul>
+</div>
+        `;
+
+
+    });
+
+
+    if (numfound == 0) {
+        found.innerHTML = `<h3 class="text-center">No plates found yet!</h3>`;
+    }
+
+    modalNumFound.textContent = `Found: ${numfound}/${SavedPlates.length}`;
+
+
+}
+
+modal.addEventListener("click", ModalUI);

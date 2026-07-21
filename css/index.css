@@ -7,16 +7,27 @@
     background-color: gold;
 }
 
-#body {
+body {
     background-image: url("../images/pattern-triangles.svg");
     background-repeat: none;
     background-size: cover;
     font-family: "Poppins";
     backdrop-filter: blur(3px);
+
+    min-height: 100%;
+
+
+}
+
+#title{
+    margin:0;
 }
 
 html {
     backdrop-filter: blur(3px);
+    margin: 0;
+    min-height: 100%;
+
 }
 
 .background {
@@ -26,13 +37,21 @@ html {
     border: 1px solid rgba(255, 255, 255, 0.2) !important;
 }
 
-a{
+a {
     text-decoration: none !important;
     color: white !important;
     display: block;
 }
-a:hover{
+
+a:hover {
     transform: scale(1.5);
     color: gray !important;
     transition: 0.3s;
+}
+
+#modalbody {
+    max-height: 80vh;
+    overflow-y: auto;
+    background-color: black;
+    color: white;
 }
