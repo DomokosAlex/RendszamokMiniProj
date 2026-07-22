@@ -1,56 +1,3 @@
-
-/*
-function Found(country) {
-
-    localStorage.setItem(country, "found");
-
-    confetti({
-        particleCount: 1000,
-        startVelocity: 100,
-        spread: 180,
-        gravity: 0.3,
-        origin: { x: 0.5, y: 1 }
-    });
-
-
-
-    Refresh();
-
-}
-
-
-function Refresh() {
-
-    let gombok = document.querySelectorAll("button");
-    const count = document.getElementById("count");
-
-    const prog = document.getElementById("progress");
-    const aktualbar = document.getElementById("aktualbar");
-    gombok.forEach((e, i) => {
-
-        if (localStorage.getItem(e.dataset.country) == "found") {
-
-            e.classList.remove("btn-primary");
-            e.classList.add("btn-success");
-            e.classList.add("disabled");
-            e.textContent = "FOUND!";
-
-        }
-    });
-
-
-    count.textContent = `Összesen megtalálva: ${localStorage.length}/49`;
-
-    prog.ariaValueNow = (localStorage.length / 49) * 100;
-    aktualbar.style.width = `${(localStorage.length / 49) * 100}%`;
-    
-}
-
-window.addEventListener("load", Refresh);
-
-*/
-
-
 window.addEventListener("load", () => {
 
 
@@ -117,8 +64,6 @@ window.addEventListener("load", () => {
         localStorage.setItem("plates", JSON.stringify(plates));
     }
 
-   
-
     SyncPlates(plates);
     LoadUI();
 
@@ -170,7 +115,7 @@ function LoadUI() {
                     <img src="${e.image}" class="card-img-top my-2" alt="...">
                     <div class="card-body d-flex justify-content-center flex-column">
                         <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
-                        <button class="btn btn-primary my-2" data-action="Found" data-country="${e.code}">Found?</button>
+                        <button class="btn btn-primary my-2 btn-found-animate" data-action="Found" data-country="${e.code}" data-rarity="${e.rarity}">Found?</button>
                     </div>
                 </div>
             </div> `
@@ -180,7 +125,7 @@ function LoadUI() {
                     <img src="${e.image}" class="card-img-top my-2" alt="...">
                     <div class="card-body d-flex justify-content-center flex-column">
                         <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
-                        <button class="btn btn-success my-2 disabled" data-country="${e.code}">FOUND!</button>
+                        <button class="btn btn-success my-2 disabled btn-found-animate" data-country="${e.code}" data-rarity="${e.rarity}">FOUND!</button>
                     </div>
                 </div>
             </div> `
@@ -191,8 +136,19 @@ function LoadUI() {
 
     const aktualbar = document.getElementById("aktualbar");
 
-    aktualbar.style.width = (SavedPlates.filter(n => n.found).length / 49) * 100 + "%";
-     document.getElementById("count").textContent = `Összesen megtalálva: ${JSON.parse(localStorage.getItem("plates")).filter(n => n.found).length}/${SavedPlates.length}`;
+    let le =  (SavedPlates.filter(n => n.found).length / 49) * 100;
+   
+    if(le === 100){
+        aktualbar.classList.add("bg-success");
+
+    }else{
+        aktualbar.classList.remove("bg-success");
+        aktualbar.classList.add("bg-primary");
+    }
+
+    aktualbar.style.width = le + "%";
+    document.getElementById("count").textContent = `Összesen megtalálva: ${JSON.parse(localStorage.getItem("plates"))
+        .filter(n => n.found).length}/${SavedPlates.length}`;
 
 }
 
@@ -205,12 +161,12 @@ function Found(code, flag) {
         if (r.code === code) {
 
             r.found = flag;
-            if(flag){
+            if (flag) {
                 r.timestamp = new Date().toISOString();
-            }else{
+            } else {
                 r.timestamp = null;
             }
-            
+
 
         }
     })
@@ -249,10 +205,11 @@ document.addEventListener("click", (event) => {
     }
 
     const rarity = btn.dataset.rarity;
-
+    
     if (btn.dataset.action == "UpdateRarity") {
 
         RarityChange(btn.dataset.country, rarity);
+
     }
     const code = btn.dataset.country;
     if (btn.dataset.action == "Found") {
@@ -260,8 +217,9 @@ document.addEventListener("click", (event) => {
         btn.classList.add("disabled")
         btn.textContent = "FOUND!";
         btn.disabled = true;
-
+        SparkEffect(rarity, event);
         Found(code, true);
+
     } else {
         btn.classList.replace("btn-success", "btn-primary");
         btn.classList.add("enabled")
@@ -276,6 +234,40 @@ document.addEventListener("click", (event) => {
 
 
 });
+
+
+const RARITY_COLORS = {
+    "Common": ["#b0b0b0", "#d0d0d0"],
+    "Uncommon": ["#4caf50", "#81c784"],
+    "Rare": ["#2196f3", "#64b5f6"],
+    "Epic": ["#9c27b0", "#ba68c8"],
+    "Mythic": ["#e91e63", "#f06292"],
+    "Legendary": ["#ff9800", "#ffb74d"],
+    "Ultra-Legendary": ["#ffd700", "#fff176", "#ffffff"]
+};
+
+const PARTICLE_COUNTS = {
+    "Common": 30, "Uncommon": 40, "Rare": 80,
+    "Epic": 100, "Mythic": 130, "Legendary": 160, "Ultra-Legendary": 220
+};
+
+function SparkEffect(rarity, event) {
+    const rect = event.target.getBoundingClientRect();
+    confetti({
+        particleCount: PARTICLE_COUNTS[rarity] || 50,
+        spread: 360,
+        startVelocity: 25,
+        ticks: 100,
+        decay: 0.9,
+        gravity: 1,  
+        origin: {
+            x: (rect.left + rect.width / 2) / window.innerWidth,
+            y: (rect.top + rect.height / 2) / window.innerHeight - 0.1
+        },
+        colors: RARITY_COLORS[rarity] || RARITY_COLORS["Common"]
+    });
+}
+
 
 const modal = document.getElementById("modaltrig");
 
@@ -302,12 +294,12 @@ function ModalUI() {
                     <div class="card-body d-flex justify-content-center flex-column">
                         <h5 class="card-title text-center my-2 fs-3">${e.name}</h5>
                         <h5 class="card-title text-center my-2 fs-3">Found on: <br> ${new Date(e.timestamp).toLocaleString("hu-HU", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit"
-    })}</h5>
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                hour: "2-digit",
+                minute: "2-digit"
+            })}</h5>
                         <button class="btn btn-danger my-2" data-action="Remove" data-country="${e.code}">Remove?</button>
                     </div>
                 </div>
@@ -361,3 +353,71 @@ function ModalUI() {
 }
 
 modal.addEventListener("click", ModalUI);
+
+
+
+///backup (export)
+document.getElementById("createBackup").addEventListener("click", () => {
+
+
+    const data = localStorage.getItem("plates");
+
+    const blob = new Blob([data], { type: "application/json" });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "plates_backup.json";
+    a.click();
+
+    URL.revokeObjectURL(url);
+
+});
+
+const fileInput = document.getElementById("BackupFileInput");
+
+//backup (import)
+document.getElementById("importBackup").addEventListener("click", () => {
+
+
+    fileInput.click();
+
+
+});
+
+
+document.getElementById("BackupFileInput").addEventListener("change", () => {
+
+
+    const file = fileInput.files[0];
+
+    if (!file) return;
+
+
+    const reader = new FileReader();
+
+    reader.readAsText(file);
+    reader.onload = () => {
+
+        const data = reader.result;
+
+        try {
+            JSON.parse(data);
+            localStorage.setItem("plates", data);
+            SyncPlates(JSON.parse(data));
+            LoadUI();
+            ModalUI();
+            alert("Backup imported successfully!");
+        }
+        catch (e) {
+            alert("Backup Import failed! Invalid JSON file.");
+        }
+
+
+    };
+
+
+
+
+});

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="hu">
+<html lang="hu" data-bs-theme="dark">
 
 <head>
     <meta charset="UTF-8" />
@@ -22,22 +22,23 @@
 
 
         <div class="position-relative border-bottom">
-            <h1 class="text-center mb-3 text-white fs-1" id="title">
+            <h1 class="text-center my-3 text-white fs-1" id="title">
                 RendszámVadász
             </h1>
 
-            <button type="button" class="btn btn-dark btn-lg position-absolute top-0 end-0 mt-1" data-bs-toggle="modal"
+            <button type="button" class="btn btn-dark btn-lg position-absolute top-0 end-0" data-bs-toggle="modal"
                 data-bs-target="#exampleModal" id="modaltrig">
                 <i class="bi bi-gear"></i>
             </button>
         </div>
-        <div class="my-3"> <h2 id="count" class="text-white">Összesen megtalálva:</h2>
-        <div class="progress" role="progressbar" aria-label="Default striped example" aria-valuenow="0"
-            aria-valuemin="0" aria-valuemax="100" id="progress">
-            <div class="progress-bar progress-bar-striped" id="aktualbar"></div>
+        <div class="my-3">
+            <h2 id="count" class="text-white">Összesen megtalálva:</h2>
+            <div class="progress" role="progressbar" aria-label="Default striped example" aria-valuenow="0"
+                aria-valuemin="0" aria-valuemax="100" id="progress">
+                <div class="progress-bar progress-bar-striped " id="aktualbar"></div>
+            </div>
         </div>
-        </div>
-       
+
         <div class="row text-center mt-5 rounded-1 bg-secondary">
             <h2 class="text-white p-2">Common - Gyakori</h2>
         </div>
@@ -106,7 +107,8 @@
     </footer>
 
 
-
+  
+  <canvas id="sparkCanvas"></canvas>
 
     <!-- Modal -->
     <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
@@ -120,17 +122,44 @@
                 </div>
                 <div class="modal-body" id="modalbody">
 
+
+                    <h2>Backup:</h2>
+                    <div id="Backup">
+                        <div class="alert alert-danger d-flex">
+                            <h4><i class="bi bi-exclamation-triangle"></i> If you clear browser local storage, all your
+                                progress will be lost.</h4>
+
+                        </div>
+                        <div class="alert alert-danger">
+                            <h4><i class="bi bi-save"></i> Create a backup before clearing.</h4>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-center my-2">
+                                <button class="btn btn-primary" id="createBackup"><i class="bi bi-download"></i> Create Backup (JSON
+                                    FILE)</button>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-center my-2">
+                                <button class="btn btn-primary" id="importBackup"><i class="bi bi-upload"></i> Import Backup (JSON
+                                    FILE)</button>
+
+                                    <input type="file" id="BackupFileInput" accept=".json" hidden>
+                            </div>
+
+                        </div>
+                    </div>
+
+
                     <h2 id="ModalNumFound">Found:</h2>
                     <div class="row d-flex justify-content-center" id="Found">
 
                     </div>
-
-
+                    
                     <hr>
-
-                    <div class="row d-flex justify-content-center" id="Rarity">
-
-                    </div>
+                    <h2>Select Rarity:</h2>
+                    <div class="row d-flex justify-content-center" id="Rarity"></div>
 
 
                 </div>
@@ -143,7 +172,7 @@
     <script src="./js/found.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
-    
+
 </body>
 
 </html>
